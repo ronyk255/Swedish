@@ -574,7 +574,7 @@ async function initServerProfiles() {
     const info = await fetch("/api/server-info").then((res) => res.json());
     serverMode = true;
     document.getElementById("serverProfiles").classList.remove("hiddenPanel");
-    document.getElementById("serverStatus").textContent = `Server save is on. Wife can connect at ${info.lanUrl}/index.html`;
+    document.getElementById("serverStatus").textContent = `Server save is on. Wife can connect at ${info.lanUrl}/classic.html`;
     const profiles = await fetch("/api/profiles").then((res) => res.json());
     const savedProfile = localStorage.getItem("swedishServerProfile") || "Rony";
     await renderProfileSelect(profiles.profiles || ["Rony", "Lincy"], savedProfile);

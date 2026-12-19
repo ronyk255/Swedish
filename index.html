@@ -1,343 +1,72 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Swedish Learning Guide</title>
-  <link rel="stylesheet" href="styles.css?v=20260719-v6">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Svenska Academy</title>
+  <meta name="description" content="Learn Swedish from scratch to advanced: ordered lessons, 200 verbs in every tense, 600+ words with audio, flashcards, dictation, speaking practice.">
+  <meta name="theme-color" content="#05070f">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23006aa7'/><rect x='30' width='16' height='100' fill='%23fecc02'/><rect y='42' width='100' height='16' fill='%23fecc02'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="academy/academy.css?v=20261219">
 </head>
 <body>
-  <header class="topbar">
-    <div>
-      <p class="eyebrow">🇸🇪 Rivstart A1/A2 companion</p>
-      <h1 id="appTitle">Swedish Learning Guide</h1>
-    </div>
-    <button id="mobileMenuToggle" aria-label="Toggle menu">☰</button>
-    <nav aria-label="Sections">
-      <a href="#dashboard">Dashboard</a>
-      <a href="#progress">Progress</a>
-      <a href="#modules">Modules</a>
-      <a href="#practice">Practice</a>
-      <a href="#verbTenses">Verbs</a>
-      <a href="#adjectives">Adjectives</a>
-      <a href="guide.html">Guide</a>
-    </nav>
-  </header>
-
-  <div class="learningShell">
-    <aside class="sideNav" aria-label="Learning navigation">
-      <div class="sideBrand">
-        <span class="sideMark">S</span>
-        <div>
-          <strong>Swedish Learning Guide</strong>
-          <small>A1/A2 study hub</small>
-        </div>
-      </div>
-      <a href="#dashboard">🏠 Dashboard</a>
-      <a href="#progress">📊 Progress</a>
-      <a href="#modules">📚 Modules</a>
-      <a href="#alphabet">🔤 Alphabet</a>
-      <a href="#phrases">💬 Phrases</a>
-      <a href="#verbTenses">⚡ Verb tenses</a>
-      <a href="#adjectives">🎨 Adjectives</a>
-      <a href="#practice">🃏 Flashcards &amp; quiz</a>
-      <a href="#builder">✍️ Intro builder</a>
-      <a href="#plan">📅 14-day plan</a>
-      <a href="#resources">📄 PDF map</a>
-      <div class="sideNavGroup">
-        <a href="full_quiz.html">🏆 Question bank</a>
-        <a href="verb_tense_test.html">🧪 Verb tests</a>
-        <a href="adjective_test.html">🔬 Adjective tests</a>
-        <a href="practice.html">💪 Practice kit</a>
-        <a href="guide.html">📖 Study guide</a>
-      </div>
+  <div class="sky" aria-hidden="true"></div>
+  <div class="app">
+    <aside class="side" aria-label="Main navigation">
+      <a class="brand" href="#/home"><span class="brandMark">S</span><span><b>Svenska Academy</b><small>zero → fluent</small></span></a>
+      <a class="navLink" data-route="home" href="#/home"><span class="ico">◈</span>Home</a>
+      <a class="navLink" data-route="path" href="#/path"><span class="ico">🗺</span>Learning path</a>
+      <div class="navLabel">Learn</div>
+      <a class="navLink" data-route="verbs" href="#/verbs"><span class="ico">⚡</span>Verb Lab</a>
+      <a class="navLink" data-route="words" href="#/words"><span class="ico">📚</span>Word Bank</a>
+      <a class="navLink" data-route="phrases" href="#/phrases"><span class="ico">💬</span>Phrasebook</a>
+      <a class="navLink" data-route="dialogues" href="#/dialogues"><span class="ico">🎭</span>Dialogues</a>
+      <a class="navLink" data-route="read" href="#/read"><span class="ico">📖</span>Reading</a>
+      <div class="navLabel">Train</div>
+      <a class="navLink" data-route="practice" href="#/practice"><span class="ico">🎯</span>Practice Arena<span class="badge" id="navDue"></span></a>
+      <a class="navLink" data-route="progress" href="#/progress"><span class="ico">📊</span>Progress</a>
+      <div class="navLabel">Classic tools</div>
+      <a class="navLink" href="classic.html"><span class="ico">🏛</span>Classic hub</a>
+      <a class="navLink" href="full_quiz.html"><span class="ico">🏆</span>Question bank</a>
+      <a class="navLink" href="verb_tense_test.html"><span class="ico">🧪</span>Verb tests</a>
+      <a class="navLink" href="adjective_test.html"><span class="ico">🔬</span>Adjective tests</a>
+      <div class="sideFoot"><small class="muted mono" style="font-size:.68rem">Tip: press <b>/</b> to search everything</small></div>
     </aside>
 
-    <main id="dashboard">
-
-      <section id="serverProfiles" class="section profileShell hiddenPanel">
-        <div class="sectionHead">
-          <div>
-            <p class="eyebrow">Shared server mode</p>
-            <h2>Learning Profile</h2>
-          </div>
-          <div class="profileControls">
-            <label>Profile <select id="profileSelect"></select></label>
-            <label>Add profile <input id="newProfileName" placeholder="Name"></label>
-            <button id="addProfile">Add</button>
-            <button id="deleteProfile">Delete selected</button>
-          </div>
+    <div class="main">
+      <header class="top">
+        <button class="iconBtn brandSm" id="menuBtn" aria-label="Open menu">☰</button>
+        <div class="search"><input id="q" type="search" placeholder="Search verbs, words, phrases, lessons…  ( / )" autocomplete="off" aria-label="Search"><div class="searchResults" id="qr"></div></div>
+        <div class="chips">
+          <span class="chip hideSm" id="chipStreak"></span>
+          <span class="chip" id="chipXP"></span>
+          <button class="iconBtn" id="themeBtn" aria-label="Toggle theme">☀</button>
         </div>
-        <p id="serverStatus" class="result"></p>
-      </section>
-
-      <section class="hero">
-        <div class="heroText">
-          <span class="heroFlag">🇸🇪</span>
-          <h2 id="heroTitle">Swedish Learning Guide</h2>
-          <p>A complete study hub for lessons, audio practice, progress tracking, quizzes, and Rivstart materials. Every Swedish phrase shows its English translation and has an audio button.</p>
-          <div class="actions">
-            <button id="speakIntro" class="primary">▶️ Play starter intro</button>
-            <a class="buttonLink" href="guide.html">📖 Open guide</a>
-            <a class="buttonLink" href="practice.html">💪 Practice kit</a>
-            <a class="buttonLink" href="#modules">📚 Modules</a>
-          </div>
-        </div>
-        <div class="statusPanel">
-          <span class="label">Audio mode</span>
-          <strong id="voiceStatus">Checking...</strong>
-          <p>Swedish MP3 audio for every phrase, word, and alphabet letter. Browser speech is the fallback for custom text.</p>
-        </div>
-      </section>
-
-      <section id="progress" class="section progressShell">
-        <div class="sectionHead">
-          <div>
-            <p class="eyebrow">Learning metrics</p>
-            <h2 id="progressTitle">Your Progress</h2>
-          </div>
-          <div class="actions">
-            <button id="resetLearningMetrics">Archive &amp; reset</button>
-            <button id="clearCurrentProgress">Clear current</button>
-          </div>
-        </div>
-        <div class="metricGrid">
-          <button class="metricCard metricButton" id="showAccuracyReport" type="button">
-            <span>Quiz accuracy</span>
-            <strong id="accuracyMetric">0%</strong>
-            <div class="meter"><span id="accuracyBar"></span></div>
-          </button>
-          <button class="metricCard metricButton" id="showCorrectReport" type="button">
-            <span>Correct answers</span>
-            <strong id="correctMetric">0</strong>
-            <small id="attemptMetric">0 attempts</small>
-          </button>
-          <button class="metricCard metricButton" id="showModulesReport" type="button">
-            <span>Modules completed</span>
-            <strong id="moduleMetric">0/10</strong>
-            <div class="meter"><span id="moduleBar"></span></div>
-          </button>
-          <button class="metricCard metricButton" id="showStudyReport" type="button">
-            <span>Study days</span>
-            <strong id="studyDaysMetric">0</strong>
-            <small id="lastStudyMetric">No activity yet</small>
-          </button>
-        </div>
-        <div id="metricDrilldown" class="archiveDetail"></div>
-        <div class="progressDetails">
-          <div>
-            <h3>Current level</h3>
-            <p id="levelMetric">Start with one quiz answer. The page will estimate your level as you practice.</p>
-          </div>
-          <div>
-            <h3>Module scores</h3>
-            <div id="moduleScoreList" class="moduleScoreList"></div>
-          </div>
-        </div>
-        <div class="reportPanel">
-          <div class="sectionHead compact">
-            <div>
-              <p class="eyebrow">Score report</p>
-              <h2>Recent Quiz Answers</h2>
-            </div>
-            <div class="actions">
-              <a class="buttonLink" href="full_quiz.html">Question bank</a>
-              <button id="clearAnswerHistory">Clear history</button>
-            </div>
-          </div>
-          <div id="answerHistory" class="answerHistory"></div>
-        </div>
-        <div class="reportPanel">
-          <div class="sectionHead compact">
-            <div>
-              <p class="eyebrow">Archives</p>
-              <h2>Previous Progress Reports</h2>
-            </div>
-            <button id="clearArchivedReports">Clear archives</button>
-          </div>
-          <div id="archivedReports" class="answerHistory"></div>
-          <div id="archivedReportDetail" class="archiveDetail"></div>
-        </div>
-      </section>
-
-      <section id="modules" class="section moduleShell">
-        <div class="sectionHead">
-          <div>
-            <p class="eyebrow">📚 Learning modules</p>
-            <h2>Your Learning Path</h2>
-          </div>
-          <a class="buttonLink" href="full_quiz.html">🏆 Question bank</a>
-        </div>
-        <div class="moduleLauncher">
-          <div>
-            <h3>Pick a module to open its full lesson</h3>
-            <p>Each module has audio, vocabulary, guided practice, a quiz, and completion tracking. Work through them in order for best results.</p>
-          </div>
-          <div id="moduleLaunchList" class="moduleLaunchList"></div>
-        </div>
-      </section>
-
-      <section id="alphabet" class="section secondaryLearning">
-        <div class="sectionHead">
-          <div>
-            <p class="eyebrow">🔤 Uttal</p>
-            <h2>Alphabet Practice</h2>
-          </div>
-          <div class="actions">
-            <button id="playAlphabet" class="primary">🔊 Play native alphabet</button>
-            <a class="buttonLink" href="module.html?module=alphabet">Open lesson</a>
-          </div>
-        </div>
-        <div class="nativeAudioPanel">
-          <div>
-            <strong>Native Swedish alphabet recording</strong>
-            <p>Listen once, then repeat in groups: A–F, G–L, M–S, T–Z, Å–Ö. Each letter card below also has a 🔊 audio button.</p>
-          </div>
-          <audio id="nativeAlphabetAudio" controls preload="metadata" src="assets/audio/sv-alphabet.ogg"></audio>
-        </div>
-        <audio id="wordAudio" preload="metadata"></audio>
-        <div id="alphabetGrid" class="alphabetGrid"></div>
-      </section>
-
-      <section id="phrases" class="section secondaryLearning">
-        <div class="sectionHead">
-          <div>
-            <p class="eyebrow">💬 Kapitel 1–2</p>
-            <h2>Survival Phrases</h2>
-          </div>
-          <div class="actions">
-            <button id="shufflePhrases">🔀 Shuffle</button>
-            <a class="buttonLink" href="module.html?module=intro">Open lesson</a>
-          </div>
-        </div>
-        <p style="color:var(--muted);margin:0 0 0.75rem;font-size:0.9rem;">Every card shows the Swedish phrase with its English translation. Click the yellow 🔊 button to hear it in Swedish.</p>
-        <div id="phraseList" class="phraseList"></div>
-      </section>
-
-      <!-- Verb tenses — marked collapsible because it has 80+ rows -->
-      <section id="verbTenses" class="section secondaryLearning" data-collapsible="true">
-        <div class="sectionHead">
-          <div>
-            <p class="eyebrow">⚡ Verb practice</p>
-            <h2>Infinitive Verbs in All Tenses</h2>
-          </div>
-          <div class="actions">
-            <a class="buttonLink primary" href="quiz.html?module=verbTenses">📝 Start verb quiz</a>
-            <a class="buttonLink" href="verb_tense_test.html">🧪 Verb tests</a>
-            <a class="buttonLink" href="module.html?module=verbTenses">Open lesson</a>
-          </div>
-        </div>
-        <p style="color:var(--muted);margin:0 0 0.75rem;font-size:0.9rem;">⚡ Each row shows the Swedish sentence and its English translation below. Click the yellow 🔊 button to hear the Swedish. First 10 rows shown — click Show more to expand.</p>
-        <div id="verbTenseRows" class="verbTenseBlocks"></div>
-      </section>
-
-      <!-- Adjectives — marked collapsible because it has 80+ rows -->
-      <section id="adjectives" class="section secondaryLearning" data-collapsible="true">
-        <div class="sectionHead">
-          <div>
-            <p class="eyebrow">🎨 Adjective practice</p>
-            <h2>Adjectives: En, Ett, Plural &amp; Definite</h2>
-          </div>
-          <div class="actions">
-            <a class="buttonLink primary" href="quiz.html?module=adjectives">📝 Start adjective quiz</a>
-            <a class="buttonLink" href="adjective_test.html">🔬 Adjective tests</a>
-            <a class="buttonLink" href="module.html?module=adjectives">Open lesson</a>
-          </div>
-        </div>
-        <p style="color:var(--muted);margin:0 0 0.75rem;font-size:0.9rem;">Each row shows the adjective in all 4 forms. The English translation is always visible below the Swedish. Click the yellow 🔊 Listen button to hear it.</p>
-        <div class="adjectiveRuleGrid" id="adjectiveRuleGrid"></div>
-        <div id="adjectiveRows" class="adjectiveBlocks"></div>
-      </section>
-
-      <section id="practice" class="section twoCol secondaryLearning">
-        <div class="toolPanel">
-          <div class="sectionHead compact">
-            <div>
-              <p class="eyebrow">🃏 Flashcards</p>
-              <h2 id="cardPrompt">Loading...</h2>
-            </div>
-          </div>
-          <p id="cardAnswer" class="answer hidden"></p>
-          <div class="actions">
-            <button id="showAnswer" class="primary">Show answer</button>
-            <button id="speakCard">🔊 Play</button>
-            <button id="nextCard">Next →</button>
-          </div>
-        </div>
-        <div class="toolPanel">
-          <div class="sectionHead compact">
-            <div>
-              <p class="eyebrow">📝 Quiz</p>
-              <h2 id="quizQuestion">Loading...</h2>
-            </div>
-          </div>
-          <div class="quizControls">
-            <label>Quiz set <select id="quizModuleSelect"></select></label>
-            <button id="playQuizAudio">🔊 Play question</button>
-            <button id="restartQuiz">↺ Restart</button>
-          </div>
-          <div id="quizOptions" class="quizOptions"></div>
-          <p id="quizResult" class="result"></p>
-        </div>
-      </section>
-
-      <section id="builder" class="section secondaryLearning">
-        <div class="sectionHead">
-          <div>
-            <p class="eyebrow">✍️ Build</p>
-            <h2>Make Your Introduction</h2>
-          </div>
-          <button id="speakBuilt" class="primary">🔊 Play</button>
-        </div>
-        <p style="color:var(--muted);margin:0 0 0.75rem;">Fill in your details below. The Swedish introduction will be generated and you can listen to it spoken aloud.</p>
-        <div class="builder">
-          <label>Name <input id="nameInput" value="Rony"></label>
-          <label>Country <input id="countryInput" value="Indien"></label>
-          <label>City <input id="cityInput" value="Stockholm"></label>
-          <label>Languages <input id="languagesInput" value="engelska och lite svenska"></label>
-        </div>
-        <textarea id="builtIntro" rows="5" spellcheck="false"></textarea>
-        <p id="builtIntroAudioStatus" class="result">Audio is available for the default generated introduction.</p>
-      </section>
-
-      <section id="plan" class="section secondaryLearning">
-        <div class="sectionHead">
-          <div>
-            <p class="eyebrow">📅 14 days</p>
-            <h2>Starter Path</h2>
-          </div>
-          <button id="resetProgress">↺ Reset</button>
-        </div>
-        <div id="planList" class="planList"></div>
-      </section>
-
-      <section id="resources" class="section secondaryLearning">
-        <div class="sectionHead">
-          <div>
-            <p class="eyebrow">📄 Documents</p>
-            <h2>Your PDF Map</h2>
-          </div>
-        </div>
-        <div class="resourceGrid">
-          <a href="/materials/textbook/Kapitel%2001.pdf" target="_blank" rel="noopener">📘 Textbook chapter 1</a>
-          <a href="/materials/workbook/Kapitel%2001.pdf" target="_blank" rel="noopener">📙 Workbook chapter 1</a>
-          <a href="/materials/textbook/Kapitel%2002.pdf" target="_blank" rel="noopener">📘 Textbook chapter 2</a>
-          <a href="/materials/workbook/Kapitel%2002.pdf" target="_blank" rel="noopener">📙 Workbook chapter 2</a>
-          <a href="/materials/textbook/Kapitel%2003.pdf" target="_blank" rel="noopener">📘 Textbook chapter 3</a>
-          <a href="/materials/textbook/Uttal%20%26%20Grammatik.pdf" target="_blank" rel="noopener">📗 Pronunciation &amp; grammar</a>
-        </div>
-      </section>
-
-    </main>
+      </header>
+      <main id="view"></main>
+    </div>
   </div>
 
+  <nav class="tabbar" aria-label="Quick navigation">
+    <a data-route="home" href="#/home"><span class="ico">◈</span>Home</a>
+    <a data-route="path" href="#/path"><span class="ico">🗺</span>Path</a>
+    <a data-route="practice" href="#/practice"><span class="ico">🎯</span>Practice</a>
+    <a data-route="verbs" href="#/verbs"><span class="ico">⚡</span>Verbs</a>
+    <a data-route="words" href="#/words"><span class="ico">📚</span>Words</a>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script src="assets/audio/generated_manifest.js?v=20260710-v3"></script>
-  <script src="adjective_data.js?v=20260710-v3"></script>
-  <script src="pronoun_data.js?v=20260719-v6"></script>
-  <script src="colour_data.js?v=20260710-v3"></script>
-  <script src="deep_lesson_data.js?v=20260710-v3"></script>
-  <script src="app.js?v=20260710-v3"></script>
-  <script src="ui_nav.js?v=20260710-v3"></script>
-  <script src="refresh_page.js?v=20260607-refresh1"></script>
+  <script src="academy/audio_manifest.js?v=20261219"></script>
+  <script src="academy/data_verbs.js?v=20261219"></script>
+  <script src="academy/data_nouns.js?v=20261219"></script>
+  <script src="academy/data_words.js?v=20261219"></script>
+  <script src="academy/data_phrases.js?v=20261219"></script>
+  <script src="academy/data_course.js?v=20261219"></script>
+  <script src="academy/model.js?v=20261219"></script>
+  <script src="academy/academy.js?v=20261219"></script>
 </body>
 </html>
