@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="bright">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Svenska Academy</title>
-  <meta name="description" content="Learn Swedish from scratch to advanced: ordered lessons, 200 verbs in every tense, 600+ words with audio, flashcards, dictation, speaking practice.">
-  <meta name="theme-color" content="#05070f">
+  <meta name="description" content="Learn Swedish from scratch to advanced: ordered lessons, 240+ verbs in every tense, 900+ words with English and audio, flashcards, dictation, speaking practice.">
+  <meta name="theme-color" content="#f3f6ff">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23006aa7'/><rect x='30' width='16' height='100' fill='%23fecc02'/><rect y='42' width='100' height='16' fill='%23fecc02'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="academy/academy.css?v=20261219">
+  <link rel="stylesheet" href="academy/academy.css?v=20261219b">
 </head>
 <body>
   <div class="sky" aria-hidden="true"></div>
@@ -20,6 +20,7 @@
       <a class="navLink" data-route="home" href="#/home"><span class="ico">◈</span>Home</a>
       <a class="navLink" data-route="path" href="#/path"><span class="ico">🗺</span>Learning path</a>
       <div class="navLabel">Learn</div>
+      <a class="navLink" data-route="tables" href="#/tables"><span class="ico">📋</span>Practice tables<span class="badge newB">new</span></a>
       <a class="navLink" data-route="verbs" href="#/verbs"><span class="ico">⚡</span>Verb Lab</a>
       <a class="navLink" data-route="words" href="#/words"><span class="ico">📚</span>Word Bank</a>
       <a class="navLink" data-route="phrases" href="#/phrases"><span class="ico">💬</span>Phrasebook</a>
@@ -53,6 +54,7 @@
   <nav class="tabbar" aria-label="Quick navigation">
     <a data-route="home" href="#/home"><span class="ico">◈</span>Home</a>
     <a data-route="path" href="#/path"><span class="ico">🗺</span>Path</a>
+    <a data-route="tables" href="#/tables"><span class="ico">📋</span>Tables</a>
     <a data-route="practice" href="#/practice"><span class="ico">🎯</span>Practice</a>
     <a data-route="verbs" href="#/verbs"><span class="ico">⚡</span>Verbs</a>
     <a data-route="words" href="#/words"><span class="ico">📚</span>Words</a>
@@ -60,13 +62,15 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="assets/audio/generated_manifest.js?v=20260710-v3"></script>
-  <script src="academy/audio_manifest.js?v=20261219"></script>
-  <script src="academy/data_verbs.js?v=20261219"></script>
-  <script src="academy/data_nouns.js?v=20261219"></script>
-  <script src="academy/data_words.js?v=20261219"></script>
-  <script src="academy/data_phrases.js?v=20261219"></script>
-  <script src="academy/data_course.js?v=20261219"></script>
-  <script src="academy/model.js?v=20261219"></script>
-  <script src="academy/academy.js?v=20261219"></script>
+  <script src="academy/audio_manifest.js?v=20261219b"></script>
+  <script src="academy/data_verbs.js?v=20261219b"></script>
+  <script src="academy/data_nouns.js?v=20261219b"></script>
+  <script src="academy/data_words.js?v=20261219b"></script>
+  <script src="academy/data_phrases.js?v=20261219b"></script>
+  <script src="academy/data_more.js?v=20261219b"></script>
+  <script src="academy/data_english.js?v=20261219b"></script>
+  <script src="academy/data_course.js?v=20261219b"></script>
+  <script src="academy/model.js?v=20261219b"></script>
+  <script src="academy/academy.js?v=20261219b"></script>
 </body>
 </html>

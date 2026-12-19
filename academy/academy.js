@@ -28,9 +28,11 @@
 
   // ───────── store ─────────
   const KEY = "svenska-academy-v1";
-  const defaults = () => ({ xp: 0, days: {}, lessons: {}, srs: {}, correct: 0, attempts: 0, theme: "dark", rate: 1, goal: 60, seen: {} });
+  const defaults = () => ({ xp: 0, days: {}, lessons: {}, srs: {}, correct: 0, attempts: 0, theme: "bright", themeV: 2, rate: 1, goal: 60, seen: {} });
   let S;
   try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { S = defaults(); }
+  if (S.themeV !== 2) { S.theme = "bright"; S.themeV = 2; } // one-time switch to the new bright look
+  if (S.theme === "light") S.theme = "bright";
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
   function addXP(n, msg) {
@@ -91,14 +93,14 @@
     $("#chipXP").innerHTML = `⚡ <b>${S.xp}</b> XP`;
     const due = dueCount(); const el = $("#navDue"); if (el) { el.textContent = due; el.style.display = due ? "" : "none"; }
   }
-  function applyTheme() { document.documentElement.dataset.theme = S.theme; $("#themeBtn").textContent = S.theme === "dark" ? "☀" : "☾"; }
+  function applyTheme() { document.documentElement.dataset.theme = S.theme; $("#themeBtn").textContent = S.theme === "dark" ? "☀" : "☾"; $("#themeBtn").title = S.theme === "dark" ? "Switch to bright theme" : "Switch to dark theme"; }
 
   // ───────── decks & SRS ─────────
   const allSmall = () => Object.values(M.classes).flat();
   const DECKS = {
-    verbs: { name: "Verbs", items: () => M.verbs.map((v) => ({ id: v.id, sv: "att " + v.full, en: v.en, extra: `${v.pres} · ${v.past} · ${v.sup}`, ex: v.ex[0] })) },
-    nouns: { name: "Nouns", items: () => M.nouns.map((n) => ({ id: n.id, sv: n.indef, en: n.en, extra: [n.def, n.pl, n.defPl].filter((x) => x !== "–").join(" · "), ex: [n.exSv, n.exEn] })) },
-    adjectives: { name: "Adjectives", items: () => M.adjectives.map((a) => ({ id: a.id, sv: a.base, en: a.en, extra: a.formsLine, ex: [a.exSv, a.exEn] })) },
+    verbs: { name: "Verbs", items: () => M.verbs.map((v) => ({ id: v.id, sv: "att " + v.full, en: v.en, extra: `${v.pres} · ${v.past} · ${v.sup}`, enx: `${v.enF.pres} · ${v.enF.past} · ${v.enF.sup}`, ex: v.ex[0] })) },
+    nouns: { name: "Nouns", items: () => M.nouns.map((n) => ({ id: n.id, sv: n.indef, en: n.en, extra: [n.def, n.pl, n.defPl].filter((x) => x !== "–").join(" · "), enx: n.enLine, ex: [n.exSv, n.exEn] })) },
+    adjectives: { name: "Adjectives", items: () => M.adjectives.map((a) => ({ id: a.id, sv: a.base, en: a.en, extra: a.formsLine, enx: a.enLine, ex: [a.exSv, a.exEn] })) },
     small: { name: "Small words", items: () => allSmall().map((w) => ({ id: w.id, sv: w.sv, en: w.en, extra: w.cls + (w.note ? " · " + w.note : ""), ex: [w.exSv, w.exEn] })) },
     phrases: { name: "Phrases", items: () => M.phrases.map((p) => ({ id: p.id, sv: p.sv, en: p.en, extra: p.cat })) },
     sentences: { name: "Tense sentences", items: () => M.sentences.filter((s) => s.tense).map((s) => ({ id: s.id, sv: s.sv, en: s.en, extra: M.TENSE_LABEL[s.tense] })) }
@@ -134,7 +136,7 @@
     window.scrollTo({ top: 0 });
     document.title = (routeTitles[r] || "Svenska Academy") + " · Svenska Academy";
   }
-  const routeTitles = { home: "Home", path: "Learning path", lesson: "Lesson", verbs: "Verb Lab", verb: "Verb", words: "Word Bank", practice: "Practice Arena", phrases: "Phrasebook", dialogues: "Dialogues", read: "Reading", progress: "Progress" };
+  const routeTitles = { home: "Home", path: "Learning path", lesson: "Lesson", verbs: "Verb Lab", verb: "Verb", words: "Word Bank", tables: "Practice tables", practice: "Practice Arena", phrases: "Phrasebook", dialogues: "Dialogues", read: "Reading", progress: "Progress" };
   window.addEventListener("hashchange", route);
 
   // ═════════════ HOME ═════════════
@@ -156,6 +158,7 @@
             <a class="btn" href="#/practice/flash">🧠 Review ${due ? `<span class="badge">${due} due</span>` : "cards"}</a>
             <a class="btn ghost" href="#/path">🗺 Full path</a>
           </div>
+          <a class="ttPromo" href="#/tables/tenses"><span class="ti">📋</span><span><b>New: Practice tables</b><small>${M.verbs.length * 4} tense sentences, ${M.nouns.length} nouns, ${M.adjectives.length} adjectives, ${allSmall().length} small words and ${M.phrases.length} phrases. Swedish on top, English underneath, audio on every cell.</small></span><span class="go">→</span></a>
         </div>
         <div class="panel ringWrap">
           <div class="ring" style="--p:${goalPct}"><div><b>${today}</b><small>/ ${S.goal} XP TODAY</small></div></div>
@@ -179,7 +182,8 @@
       <section class="section">
         <div class="sectionHead"><div><p class="eyebrow">Tools</p><h2>Train every skill</h2></div></div>
         <div class="grid g4">
-          ${[["#/verbs", "⚡", "Verb Lab", `${M.verbs.length} verbs, 8 tenses each, time-machine slider`], ["#/practice/flash", "🧠", "Smart flashcards", "Spaced repetition that remembers what you forget"],
+          ${[["#/tables/tenses", "📋", "Practice tables", `${M.verbs.length * 4} tense sentences with English under each, plus audio`], ["#/tables/nouns", "📦", "Noun tables", `${M.nouns.length} nouns in all 4 forms, English below`],
+             ["#/verbs", "⚡", "Verb Lab", `${M.verbs.length} verbs, 8 tenses each, time-machine slider`], ["#/practice/flash", "🧠", "Smart flashcards", "Spaced repetition that remembers what you forget"],
              ["#/practice/tense", "⏳", "Tense trainer", "Fill the right past / present / perfect form"], ["#/practice/builder", "🧩", "Sentence builder", "Master V2 word order by dragging tiles"],
              ["#/practice/dictation", "🎧", "Dictation", "Hear a sentence, type it, get word-level feedback"], ["#/practice/speak", "🎙", "Speaking coach", "Speech recognition scores your pronunciation"],
              ["#/words", "📚", "Word Bank", `${words}+ words in every word class`], ["#/phrases", "💬", "Phrasebook", `${M.phrases.length} real-life phrases + idioms`],
@@ -191,12 +195,12 @@
       <section class="section grid g2">
         <div class="panel"><p class="eyebrow">Verb of the day</p>
           <div class="wod"><div class="row"><span class="big">att ${esc(wv.full)}</span>${spk("att " + wv.full)}</div><span class="muted">${esc(wv.en)} · ${esc(M.GROUP_NAMES[wv.g])}</span>
-          <div class="mono muted" style="font-size:.85rem">${esc(wv.pres)} · ${esc(wv.past)} · har ${esc(wv.sup)}</div>
+          <div class="mono muted" style="font-size:.85rem">${esc(wv.pres)} · ${esc(wv.past)} · har ${esc(wv.sup)}</div><div class="enSub">${esc(wv.enF.pres)} · ${esc(wv.enF.past)} · ${esc(wv.enF.sup)}</div>
           <div class="list" style="margin-top:8px">${wv.ex.map(([sv, en], t) => sentRow(sv, en, M.TENSES[t])).join("")}</div>
           <a class="btn small" style="justify-self:start;margin-top:6px" href="#/verb/${encodeURIComponent(wv.key)}">Open in Verb Lab →</a></div></div>
         <div class="panel"><p class="eyebrow">Word of the day</p>
           <div class="wod"><div class="row"><span class="badge ${wn.gender}">${esc(wn.gender)}</span><span class="big">${esc(wn.word)}</span>${spk(wn.indef)}</div><span class="muted">${esc(wn.en)} · ${esc(wn.topic)}</span>
-          <div class="mono muted" style="font-size:.85rem">${esc(wn.formsLine)}</div>
+          <div class="mono muted" style="font-size:.85rem">${esc(wn.formsLine)}</div><div class="enSub">${esc(wn.enLine)}</div>
           <div class="list" style="margin-top:8px">${sentRow(wn.exSv, wn.exEn)}</div>
           <p class="muted" style="margin-top:12px;font-size:.9rem">Want your older tools (alphabet grid, intro builder, PDF map, question bank)? They're still in the <a href="classic.html">classic hub</a>.</p></div></div>
       </section>`;
@@ -235,6 +239,7 @@
     const i = LESSONS.findIndex((l) => l.id === id); const l = LESSONS[i < 0 ? 0 : i];
     const prev = LESSONS[i - 1], next = LESSONS[i + 1]; const done = !!S.lessons[l.id];
     const speakCols = l.table ? l.table.cols.map((c) => !NO_AUDIO_COL.test(c)) : [];
+    const tableEn = (window.SA_TABLE_EN || {})[l.id] || [];
     const tools = (l.tools || []).map((t) => { const [k, arg] = t.split(":"); if (k === "words") return [`#/words/${encodeURIComponent(arg)}`, `📚 Word Bank: ${arg}`]; return TOOL_LINKS[k]; }).filter(Boolean);
     el.innerHTML = `
       <div class="panel glow lessonHero">
@@ -245,7 +250,7 @@
       <section class="section"><div class="sectionHead"><div><p class="eyebrow">Rules</p><h2>How it works</h2></div></div><ol class="rules">${l.rules.map((r) => `<li><div>${r}</div></li>`).join("")}</ol></section>
       ${l.table ? `<section class="section"><div class="sectionHead"><div><p class="eyebrow">Reference</p><h2>Table</h2></div><span class="muted" style="font-size:.85rem">Tap a Swedish cell to hear it</span></div>
         <div class="tableWrap"><table class="data"><thead><tr>${l.table.cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>
-        ${l.table.rows.map((r) => `<tr>${r.map((c, ci) => speakCols[ci] && c !== "–" ? `<td class="say" data-say="${esc(c.replace(/^'|'$/g, ""))}">${esc(c)}</td>` : `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>` : ""}
+        ${l.table.rows.map((r, ri) => `<tr${tableEn[ri] ? ` class="hasEn"` : ""}>${r.map((c, ci) => speakCols[ci] && c !== "–" ? `<td class="say" data-say="${esc(c.replace(/^'|'$/g, ""))}">${esc(c)}</td>` : `<td>${esc(c)}</td>`).join("")}</tr>${tableEn[ri] ? `<tr class="enRow"><td colspan="${r.length}"><span class="enTag">EN</span>${esc(tableEn[ri])}</td></tr>` : ""}`).join("")}</tbody></table></div></section>` : ""}
       <section class="section"><div class="sectionHead"><div><p class="eyebrow">In context</p><h2>Examples</h2></div><button class="btn small" id="hideEn">🙈 Hide English</button></div>
         <div class="list" id="exList">${l.examples.map(([sv, en]) => sentRow(sv, en)).join("")}</div></section>
       <section class="section callouts">
@@ -312,7 +317,7 @@
       <div class="row" style="margin-bottom:12px"><a class="btn small ghost" href="#/verbs">← Verb Lab</a><span class="spacer"></span><a class="btn small" href="#/verb/${encodeURIComponent(prev.key)}">← ${esc(prev.full)}</a><a class="btn small" href="#/verb/${encodeURIComponent(next.key)}">${esc(next.full)} →</a></div>
       <div class="panel glow"><div class="row"><div><p class="eyebrow">${esc(M.GROUP_NAMES[v.g])} · ${esc(v.lvl)}</p><div class="row"><h1>att ${esc(v.full)}</h1>${spk("att " + v.full)}</div><p class="muted" style="font-size:1.1rem;margin-top:6px">to ${esc(v.en)}</p></div><span class="spacer"></span>
         <a class="btn primary" href="#/practice/conj/${encodeURIComponent(v.key)}">🔁 Drill this verb</a></div>
-        <div class="formsBig" style="margin-top:16px">${[["Infinitiv", "att " + v.full], ["Presens", v.pres], ["Preteritum", v.past], ["Supinum", "har " + v.sup]].map(([a, b]) => `<div><span>${a}</span><b class="row" style="gap:8px">${esc(b)} ${spk(b, "sm")}</b></div>`).join("")}</div>
+        <div class="formsBig" style="margin-top:16px">${[["Infinitiv", "att " + v.full, v.enF.inf], ["Presens", v.pres, v.enF.pres], ["Preteritum", v.past, v.enF.past], ["Supinum", "har " + v.sup, v.enF.sup]].map(([a, b, c]) => `<div><span>${a}</span><b class="row" style="gap:8px">${esc(b)} ${spk(b, "sm")}</b><small class="enSub">${esc(c)}</small></div>`).join("")}</div>
         <div class="row" style="margin-top:12px">${spk(v.formsLine)}<span class="muted">Play all four forms</span></div></div>
       <section class="section grid g2">
         <div class="panel"><div class="sectionHead"><div><p class="eyebrow">Conjugation</p><h2>All tenses</h2></div><div class="seg" id="subj">${["jag", "du", "han", "hon", "vi", "ni", "de"].map((s, k) => `<button data-s="${s}" class="${k ? "" : "on"}">${s}</button>`).join("")}</div></div>
@@ -323,7 +328,7 @@
       </section>
       <section class="section"><div class="sectionHead"><div><p class="eyebrow">Real sentences</p><h2>Examples in four tenses</h2></div><button class="btn small" id="vHide">🙈 Hide English</button></div>
         <div class="list" id="vEx">${v.ex.map(([sv, en], t) => sentRow(sv, en, M.TENSES[t])).join("")}</div></section>`;
-    const paintTL = (s) => { $("#tl").innerHTML = M.conjugate(v, s).map(([lab, , form]) => `<div class="tl"><span class="lab">${lab}</span><span class="form">${esc(form)}</span>${spk(form, "sm")}</div>`).join(""); };
+    const paintTL = (s) => { const en = M.conjugateEn(v, s); $("#tl").innerHTML = M.conjugate(v, s).map(([lab, , form], k) => `<div class="tl"><span class="lab">${lab}</span><span class="form">${esc(form)}<small class="enSub">${esc(en[k])}</small></span>${spk(form, "sm")}</div>`).join(""); };
     paintTL("jag");
     $("#subj").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; $$("#subj button").forEach((x) => x.classList.toggle("on", x === b)); paintTL(b.dataset.s); };
     const paintTM = () => { const t = order[+$("#tm").value]; const [sv, en] = v.ex[t]; $("#tmOut").innerHTML = `<span class="tenseTag t-${M.TENSES[t]}" style="justify-self:start">${M.TENSE_LABEL[M.TENSES[t]]}</span><div class="row"><span class="sv">${esc(sv)}</span>${spk(sv)}</div><span class="muted">${esc(en)}</span>`; };
@@ -354,11 +359,11 @@
       if (tab === "Nouns") {
         list = M.nouns.filter((n) => (wf.topic === "All" || n.topic === wf.topic) && (wf.lvl === "all" || n.lvl === wf.lvl) && (!q || norm(n.formsLine + " " + n.en).includes(q)));
         card = (n) => `<div class="wcard ${n.gender}"><div class="w"><span class="badge ${n.gender}">${esc(n.gender)}</span>${esc(n.word)}<span class="spacer"></span>${spk(n.formsLine, "sm")}</div><span class="muted">${esc(n.en)}</span>
-          <span class="forms">${esc([n.def, n.pl, n.defPl].join(" · "))}</span><div class="ex" data-say="${esc(n.exSv)}">${esc(n.exSv)}<i>${esc(n.exEn)}</i></div><div class="row">${lvlBadge(n.lvl)}<span class="badge">${esc(n.topic)}</span></div></div>`;
+          <span class="forms">${esc([n.def, n.pl, n.defPl].join(" · "))}</span><span class="enSub">${esc(n.enLine)}</span><div class="ex" data-say="${esc(n.exSv)}">${esc(n.exSv)}<i>${esc(n.exEn)}</i></div><div class="row">${lvlBadge(n.lvl)}<span class="badge">${esc(n.topic)}</span></div></div>`;
       } else if (tab === "Adjectives") {
         list = M.adjectives.filter((a) => (wf.lvl === "all" || a.lvl === wf.lvl) && (!q || norm(a.formsLine + " " + a.en).includes(q)));
         card = (a) => `<div class="wcard"><div class="w">${esc(a.base)}<span class="spacer"></span>${spk(a.formsLine, "sm")}</div><span class="muted">${esc(a.en)}</span>
-          <span class="forms">ett: ${esc(a.ett)} · pl/def: ${esc(a.plRaw)}</span><span class="forms">${a.cmp !== "–" ? `→ ${esc(a.cmp)} → ${esc(a.sup)}` : "no comparison"}</span>
+          <span class="forms">ett: ${esc(a.ett)} · pl/def: ${esc(a.plRaw)}</span><span class="forms">${a.cmp !== "–" ? `→ ${esc(a.cmp)} → ${esc(a.sup)}` : "no comparison"}</span><span class="enSub">${esc(a.enLine)}</span>
           <div class="ex" data-say="${esc(a.exSv)}">${esc(a.exSv)}<i>${esc(a.exEn)}</i></div><div class="row">${lvlBadge(a.lvl)}</div></div>`;
       } else {
         list = M.classes[tab].filter((w) => (wf.lvl === "all" || w.lvl === wf.lvl) && (!q || norm(w.sv + " " + w.en).includes(q)));
@@ -374,6 +379,110 @@
     if ($("#wtopic")) $("#wtopic").onchange = (e) => { wf.topic = e.target.value; paint(); };
     $("#wl").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; wf.lvl = b.dataset.v; $$("#wl button").forEach((x) => x.classList.toggle("on", x === b)); paint(); };
     $("#wmore").onclick = () => { wf.limit += 60; paint(); };
+    paint();
+  };
+
+  // ═════════════ PRACTICE TABLES ═════════════
+  // Long tables of Swedish with the English directly underneath every cell, plus audio for every cell, row and column.
+  const TT = { q: "", g: "all", l: "all", mode: "both", limit: 40, subj: "jag", topic: "All", cls: "All", cat: "All" };
+  const TT_TABS = [
+    ["tenses", "⏳", "Tense sentences", "Every verb in a present, past, perfect and future sentence"],
+    ["forms", "⚡", "Verb forms", "Conjugation table: I talk, I talked, I have talked…"],
+    ["nouns", "📦", "Nouns", "a car · the car · cars · the cars"],
+    ["adjectives", "🎨", "Adjectives", "big · bigger · the biggest"],
+    ["small", "🔗", "Small words", "Pronouns, prepositions, adverbs, question words…"],
+    ["phrases", "💬", "Phrases", "Real-life sentences by situation"]
+  ];
+  const ttCell = (sv, en, label, cls, ci) => {
+    if (!sv || sv === "–") return `<td data-label="${esc(label)}" class="${cls}"><span class="dim">–</span></td>`;
+    const say = sv.replace(/\s*\(def\. sg: [^)]*\)/, "").replace(/\((a)\)/, "$1");
+    return `<td data-label="${esc(label)}" data-ci="${ci}" class="${cls}"><div class="c"><span class="csv" data-say="${esc(say)}">${esc(sv)}</span>${spk(say, "sm")}<span class="cen">${esc(en || "")}</span></div></td>`;
+  };
+  function ttData(tab) {
+    const q = norm(TT.q); const lvl = (x) => TT.l === "all" || x === TT.l;
+    if (tab === "tenses" || tab === "forms") {
+      const list = M.verbs.filter((v) => (TT.g === "all" || v.g === TT.g) && lvl(v.lvl) && (!q || norm(v.full + " " + v.en + " " + v.pres + " " + v.past + " " + v.sup + " " + v.ex.map((e) => e.join(" ")).join(" ")).includes(q)));
+      const head = (v) => ({ sv: "att " + v.full, en: v.enF.inf, sub: tab === "tenses" ? `${v.pres} · ${v.past} · har ${v.sup}` : M.GROUP_NAMES[v.g], href: "#/verb/" + encodeURIComponent(v.key), badge: v.lvl });
+      if (tab === "tenses") return { cols: [["Present · nu", "present"], ["Past · då", "past"], ["Perfect · har", "perfect"], ["Future · ska", "future"]], rows: list.map((v) => ({ head: head(v), cells: v.ex.map(([sv, en]) => [sv, en]) })) };
+      const pickK = [0, 1, 2, 3, 4, 6, 7];
+      return { cols: [["Presens", "present"], ["Preteritum", "past"], ["Perfekt", "perfect"], ["Pluskvamperfekt", "past"], ["Futurum", "future"], ["Konditionalis", "future"], ["Imperativ", "present"]],
+        rows: list.map((v) => { const sw = M.conjugate(v, TT.subj), en = M.conjugateEn(v, TT.subj); return { head: head(v), cells: pickK.map((k) => [sw[k][2], en[k]]) }; }) };
+    }
+    if (tab === "nouns") {
+      const list = M.nouns.filter((n) => (TT.topic === "All" || n.topic === TT.topic) && lvl(n.lvl) && (!q || norm(n.formsLine + " " + n.en + " " + n.exSv).includes(q)));
+      return { cols: [["Indefinite", ""], ["Definite", ""], ["Plural", ""], ["Def. plural", ""], ["Example sentence", "ex"]],
+        rows: list.map((n) => ({ head: { sv: n.word, en: n.en, sub: n.topic, gender: n.gender, badge: n.lvl }, cells: [[n.indef, n.enForms[0]], [n.def, n.enForms[1]], [n.pl, n.enForms[2]], [n.defPl, n.enForms[3]], [n.exSv, n.exEn]] })) };
+    }
+    if (tab === "adjectives") {
+      const list = M.adjectives.filter((a) => lvl(a.lvl) && (!q || norm(a.formsLine + " " + a.en + " " + a.exSv).includes(q)));
+      return { cols: [["en-word", ""], ["ett-word", ""], ["plural / the …", ""], ["Comparative", ""], ["Superlative", ""], ["Example sentence", "ex"]],
+        rows: list.map((a) => ({ head: { sv: a.base, en: a.en, badge: a.lvl }, cells: [[a.base, a.enForms.base], [a.ett, a.enForms.ett], [a.plRaw, a.enForms.pl], [a.cmp, a.enForms.cmp], [a.sup === "–" ? "–" : a.sup, a.enForms.sup], [a.exSv, a.exEn]] })) };
+    }
+    if (tab === "small") {
+      const list = allSmall().filter((w) => (TT.cls === "All" || w.cls === TT.cls) && lvl(w.lvl) && (!q || norm(w.sv + " " + w.en + " " + w.exSv).includes(q)));
+      return { cols: [["Word", ""], ["Example sentence", "ex"]], rows: list.map((w) => ({ head: { sv: w.sv, en: w.en, sub: w.cls + (w.note ? " · " + w.note : ""), badge: w.lvl, plain: true }, cells: [[w.sv.replace(/ \/ /g, ", "), w.en], [w.exSv, w.exEn]] })) };
+    }
+    const list = M.phrases.filter((p) => (TT.cat === "All" || p.cat === TT.cat) && (!q || norm(p.sv + " " + p.en).includes(q)));
+    return { cols: [["Phrase", "ex"]], rows: list.map((p) => ({ head: { sv: p.cat, plain: true, small: true }, cells: [[p.sv, p.en]] })) };
+  }
+  routes.tables = (el, tab = "tenses") => {
+    if (!TT_TABS.some((t) => t[0] === tab)) tab = "tenses";
+    const isVerb = tab === "tenses" || tab === "forms";
+    const levels = ["all", "A1", "A2", "B1", "B2", ...(isVerb ? [] : ["C1"])];
+    const practise = { tenses: ["#/practice/tense", "⏳ Tense trainer"], forms: ["#/practice/conj", "🔁 Conjugation drill"], nouns: ["#/practice/gender", "⚖ en / ett drill"], adjectives: ["#/practice/agree", "🎨 Agreement drill"], small: ["#/practice/flash?deck=small", "🧠 Flashcards"], phrases: ["#/practice/flash?deck=phrases", "🧠 Flashcards"] }[tab];
+    const counts = { tenses: M.verbs.length * 4 + " sentences", forms: M.verbs.length + " verbs", nouns: M.nouns.length + " nouns", adjectives: M.adjectives.length + " adjectives", small: allSmall().length + " words", phrases: M.phrases.length + " phrases" };
+    el.innerHTML = `
+      <div class="sectionHead"><div><p class="eyebrow">Practice tables · Swedish + English + audio</p><h1>Learn from <span class="grad">big tables</span></h1>
+        <p class="muted">Every Swedish cell has its English translation directly below it and a ▶ button. Use <b>Hide English</b> or <b>Hide Swedish</b> to test yourself, then tap a blurred cell to check.</p></div>
+        <a class="btn primary" href="${practise[0]}">${practise[1]}</a></div>
+      <div class="ttTabs" id="ttTabs">${TT_TABS.map(([k, i, t, d]) => `<a class="ttTab ${k === tab ? "on" : ""}" href="#/tables/${k}"><span class="ti">${i}</span><b>${t}</b><small>${esc(counts[k])}</small></a>`).join("")}</div>
+      <div class="panel ttBar">
+        <div class="filters" style="margin:0"><input class="input" id="ttq" placeholder="Search Swedish or English…" value="${esc(TT.q)}">
+          ${isVerb ? `<div class="seg" id="ttg">${["all", "1", "2a", "2b", "3", "4", "dep", "mod"].map((g) => `<button data-v="${g}" class="${TT.g === g ? "on" : ""}">${g === "all" ? "All groups" : g === "dep" ? "s-verbs" : g === "mod" ? "modal" : "Gr " + g}</button>`).join("")}</div>` : ""}
+          ${tab === "forms" ? `<div class="seg" id="ttsubj">${["jag", "du", "han", "hon", "vi", "ni", "de"].map((s) => `<button data-v="${s}" class="${TT.subj === s ? "on" : ""}">${s}</button>`).join("")}</div>` : ""}
+          ${tab === "nouns" ? `<select class="input" id="tttopic" style="max-width:220px">${["All", ...new Set(M.nouns.map((n) => n.topic))].map((t) => `<option ${t === TT.topic ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>` : ""}
+          ${tab === "small" ? `<select class="input" id="ttcls" style="max-width:220px">${["All", ...Object.keys(M.classes)].map((t) => `<option ${t === TT.cls ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>` : ""}
+          ${tab === "phrases" ? `<select class="input" id="ttcat" style="max-width:240px">${["All", ...Object.keys(window.SA_PHRASES)].map((t) => `<option ${t === TT.cat ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>` : ""}
+          ${tab !== "phrases" ? `<div class="seg" id="ttl">${levels.map((g) => `<button data-v="${g}" class="${TT.l === g ? "on" : ""}">${g === "all" ? "All levels" : g}</button>`).join("")}</div>` : ""}</div>
+        <div class="row" style="margin-top:12px">
+          <div class="seg" id="ttmode">${[["both", "👁 Swedish + English"], ["hide-en", "🙈 Hide English"], ["hide-sv", "🇸🇪 Hide Swedish"]].map(([k, t]) => `<button data-v="${k}" class="${TT.mode === k ? "on" : ""}">${t}</button>`).join("")}</div>
+          <span class="spacer"></span><span class="mono muted" id="ttcount"></span></div>
+        <div class="row" style="margin-top:10px"><button class="btn small primary" id="ttPlayAll">▶ Play all on page</button><span class="muted" style="font-size:.85rem">Play one column:</span><span id="ttColBtns" class="row" style="gap:6px"></span><button class="btn small ghost" id="ttStop">■ Stop</button></div>
+      </div>
+      <div class="tableWrap tt section"><table class="ptable" id="ttable"></table></div>
+      <div class="pager"><button class="btn" id="ttmore" hidden>Show 40 more</button> <button class="btn ghost" id="ttall" hidden>Show all</button></div>`;
+    let data;
+    const paint = () => {
+      data = ttData(tab);
+      const shown = data.rows.slice(0, TT.limit);
+      const hasHead = true;
+      $("#ttcount").textContent = `${data.rows.length} rows · showing ${Math.min(TT.limit, data.rows.length)}`;
+      $("#ttColBtns").innerHTML = data.cols.map(([c, t], ci) => `<button class="btn small colBtn ${t ? "tc-" + t : ""}" data-ci="${ci}">▶ ${esc(c.split(" · ")[0])}</button>`).join("");
+      const t = $("#ttable"); t.className = "ptable " + (TT.mode === "both" ? "" : TT.mode);
+      t.innerHTML = `<thead><tr><th class="num">#</th>${hasHead ? `<th>${tab === "phrases" ? "Situation" : "Word"}</th>` : ""}${data.cols.map(([c, tc]) => `<th class="${tc ? "th-" + tc : ""}">${esc(c)}</th>`).join("")}</tr></thead>
+        <tbody>${shown.map((r, ri) => `<tr data-r="${ri}"><td class="num">${ri + 1}</td>${hasHead ? `<td class="head" data-label="${tab === "phrases" ? "Situation" : "Word"}">${r.head.plain || r.head.small
+          ? `<div class="hw">${r.head.small ? `<span class="badge">${esc(r.head.sv)}</span>` : `<b>${esc(r.head.sv)}</b>`}${r.head.badge ? lvlBadge(r.head.badge) : ""}</div>${r.head.sub ? `<small class="muted">${esc(r.head.sub)}</small>` : ""}`
+          : `<div class="hw">${r.head.gender && r.head.gender !== "–" ? `<span class="badge ${r.head.gender}">${esc(r.head.gender)}</span>` : ""}${r.head.href ? `<a href="${r.head.href}"><b>${esc(r.head.sv)}</b></a>` : `<b>${esc(r.head.sv)}</b>`}${r.head.badge ? lvlBadge(r.head.badge) : ""}</div><span class="cen">${esc(r.head.en)}</span>${r.head.sub ? `<small class="mono muted">${esc(r.head.sub)}</small>` : ""}`}
+          <button class="btn small ghost rowPlay" data-row="${ri}" title="Play this row">▶ row</button></td>` : ""}${r.cells.map(([sv, en], ci) => ttCell(sv, en, data.cols[ci][0], data.cols[ci][1] === "ex" ? "exCell" : "", ci)).join("")}</tr>`).join("")}</tbody>`;
+      if (!shown.length) t.innerHTML = `<tbody><tr><td class="muted" style="padding:20px">Nothing matches. Clear the search or filters.</td></tr></tbody>`;
+      $("#ttmore").hidden = $("#ttall").hidden = data.rows.length <= TT.limit;
+    };
+    const cellsOf = (sel) => $$(sel).filter((c) => c.querySelector(".csv"));
+    const playCells = (cells) => playSequence(cells.map((c) => c.querySelector(".csv").dataset.say), cells);
+    $("#ttable").addEventListener("click", (e) => {
+      const rp = e.target.closest(".rowPlay"); if (rp) { e.preventDefault(); return playCells(cellsOf(`#ttable tr[data-r="${rp.dataset.row}"] td`)); }
+      const c = e.target.closest(".c");
+      if (c && TT.mode !== "both" && !c.classList.contains("peek") && !e.target.closest(".speak")) { e.stopPropagation(); e.preventDefault(); c.classList.add("peek"); if (TT.mode === "hide-sv") say(c.querySelector(".csv").dataset.say); }
+    });
+    $("#ttColBtns").onclick = (e) => { const b = e.target.closest("[data-ci]"); if (b) playCells(cellsOf(`#ttable tbody td[data-ci="${b.dataset.ci}"]`)); };
+    $("#ttPlayAll").onclick = () => playCells(cellsOf("#ttable tbody td[data-ci]"));
+    $("#ttStop").onclick = () => { playSequence.t = null; stopAudio(); $$("#ttable td.active").forEach((x) => x.classList.remove("active")); };
+    $("#ttq").oninput = (e) => { TT.q = e.target.value; TT.limit = 40; paint(); };
+    const seg = (id, key, reset = true) => { const s = $(id); if (!s) return; s.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; TT[key] = b.dataset.v; if (reset) TT.limit = 40; $$(id + " button").forEach((x) => x.classList.toggle("on", x === b)); paint(); }; };
+    seg("#ttg", "g"); seg("#ttl", "l"); seg("#ttsubj", "subj", false); seg("#ttmode", "mode", false);
+    [["#tttopic", "topic"], ["#ttcls", "cls"], ["#ttcat", "cat"]].forEach(([id, k]) => { if ($(id)) $(id).onchange = (e) => { TT[k] = e.target.value; TT.limit = 40; paint(); }; });
+    $("#ttmore").onclick = () => { TT.limit += 40; paint(); };
+    $("#ttall").onclick = () => { TT.limit = 100000; paint(); };
     paint();
   };
 
@@ -432,15 +541,15 @@
         <a class="tile" href="#/dialogues"><span class="ti">🎭</span><h3>Dialogues</h3><p>Conversation practice with role-play.</p></a></div>`;
       return;
     }
-    const r = READINGS[+idx] || READINGS[0];
+    const r = READINGS[+idx] || READINGS[0]; const qen = (window.SA_READING_EN || [])[READINGS.indexOf(r)] || [];
     el.innerHTML = `<div class="row" style="margin-bottom:12px"><a class="btn small ghost" href="#/read">← All texts</a></div>
       <div class="panel glow"><p class="eyebrow">${esc(r.level)} reading</p><h1>${esc(r.title)}</h1>
-      <div class="row" style="margin-top:12px"><button class="btn primary" id="rPlay">▶ Read aloud</button><button class="btn" id="rAll">Show all translations</button></div></div>
-      <div class="list section" id="rl">${r.text.map(([sv, en]) => `<div class="sent hideEn"><span></span><div><div class="sv">${esc(sv)}</div><div class="en">${esc(en)}</div></div>${spk(sv)}</div>`).join("")}</div>
-      <section class="section"><div class="sectionHead"><div><p class="eyebrow">Comprehension</p><h2>Frågor</h2></div><span class="mono muted" id="rScore"></span></div>
-      <div class="grid">${r.questions.map((q, qi) => `<div class="q" data-qi="${qi}"><b>${esc(q[0])}</b> ${spk(q[0], "sm")}<div class="opts">${q[1].map((o, oi) => `<button class="opt" data-oi="${oi}">${esc(o)}</button>`).join("")}</div></div>`).join("")}</div></section>`;
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="rPlay">▶ Read aloud</button><button class="btn" id="rAll">🙈 Hide English</button></div></div>
+      <div class="list section" id="rl">${r.text.map(([sv, en]) => `<div class="sent"><span></span><div><div class="sv">${esc(sv)}</div><div class="en">${esc(en)}</div></div>${spk(sv)}</div>`).join("")}</div>
+      <section class="section"><div class="sectionHead"><div><p class="eyebrow">Comprehension</p><h2>Frågor · Questions</h2></div><span class="mono muted" id="rScore"></span></div>
+      <div class="grid">${r.questions.map((q, qi) => { const e = qen[qi] || ["", []]; return `<div class="q" data-qi="${qi}"><b>${esc(q[0])}</b> ${spk(q[0], "sm")}${e[0] ? `<div class="enSub">${esc(e[0])}</div>` : ""}<div class="opts">${q[1].map((o, oi) => `<button class="opt" data-oi="${oi}">${esc(o)}${e[1][oi] ? `<small class="optEn">${esc(e[1][oi])}</small>` : ""}</button>`).join("")}</div></div>`; }).join("")}</div></section>`;
     $("#rPlay").onclick = () => playSequence(r.text.map((t) => t[0]), $$("#rl .sent"));
-    $("#rAll").onclick = () => $$("#rl .sent").forEach((s) => s.classList.remove("hideEn"));
+    $("#rAll").onclick = (e) => { const on = !$("#rl .sent").classList.contains("hideEn"); $$("#rl .sent").forEach((s) => s.classList.toggle("hideEn", on)); e.target.textContent = on ? "👁 Show English" : "🙈 Hide English"; };
     $("#rl").addEventListener("click", (e) => { const s = e.target.closest(".sent"); if (s && !e.target.closest(".speak")) s.classList.toggle("hideEn"); });
     let a = 0, ok = 0;
     el.addEventListener("click", (e) => {
@@ -519,7 +628,7 @@
         const front = reverse ? c.en : c.sv, back = reverse ? c.sv : c.en;
         $("#fcard").innerHTML = `<div class="flash" id="fl"><div class="flashInner">
             <div class="face"><div><span class="hint">${reverse ? "Say it in Swedish" : "What does it mean?"} · box ${box}</span><div class="big" style="margin:14px 0">${esc(front)}</div>${reverse ? "" : spk(c.sv)}<div class="hint" style="margin-top:16px">tap to flip · space</div></div></div>
-            <div class="face back"><div><div class="big">${esc(back)}</div><div class="row" style="justify-content:center;margin:10px 0">${spk(c.sv)}<span class="mono muted">${esc(c.extra || "")}</span></div>
+            <div class="face back"><div><div class="big">${esc(back)}</div><div class="row" style="justify-content:center;margin:10px 0">${spk(c.sv)}<span class="mono muted">${esc(c.extra || "")}</span></div>${c.enx ? `<div class="muted" style="font-size:.85rem;margin:-4px 0 10px">${esc(c.enx)}</div>` : ""}
               ${c.ex && c.ex[0] ? `<div class="muted" data-say="${esc(c.ex[0])}" style="cursor:pointer">${esc(c.ex[0])}<br><small>${esc(c.ex[1])}</small></div>` : ""}</div></div></div></div>
           <div class="srsBtns" id="srs" style="visibility:hidden">${[["Again", "bad", 0], ["Hard", "", 1], ["Good", "ok", 2], ["Easy", "primary", 3]].map(([t, k, g]) => `<button class="btn ${k}" data-g="${g}">${t}<small class="mono" style="opacity:.7">${g + 1}</small></button>`).join("")}</div>`;
         if (!reverse) say(c.sv);
@@ -555,7 +664,8 @@
         $("#again").onclick = run;
       };
       const ask = () => {
-        if (!timer) { setStat(`${i}/${total} · score ${score}`); $("#mbar").style.width = (i / total) * 100 + "%"; }
+        if (!$("#mq")) return;
+        if (!timer) { setStat(`${i}/${total} · score ${score}`); const mb = $("#mbar"); if (mb) mb.style.width = (i / total) * 100 + "%"; }
         if ((!timer && i >= total) || i >= qs.length) return finish();
         const c = qs[i]; const wrong = shuffle(pool.filter((x) => x.id !== c.id && x.en !== c.en && x.sv !== c.sv)).slice(0, 3);
         const opts = shuffle([c, ...wrong]);
@@ -650,9 +760,9 @@
       if ($("#lsel")) $("#lsel").onclick = (e) => { const b = e.target.closest("button"); if (b) { lvl = b.dataset.k; round(); } };
       const ans = f[2](v);
       typingRound($("#cr"), {
-        prompt: `<p class="muted">${esc(M.GROUP_NAMES[v.g])}</p><div class="row"><div class="bigPrompt">att ${esc(v.full)}</div>${spk("att " + v.full)}</div><p class="muted">${esc(v.en)}</p><p class="eyebrow" style="margin-top:12px">→ ${f[1]}</p>`,
+        prompt: `<p class="muted">${esc(M.GROUP_NAMES[v.g])}</p><div class="row"><div class="bigPrompt">att ${esc(v.full)}</div>${spk("att " + v.full)}</div><p class="muted">${esc(v.enF.inf)} · ${esc(v.en)}</p><p class="eyebrow" style="margin-top:12px">→ ${f[1]} <span class="muted" style="text-transform:none;letter-spacing:0">(English: ${esc({ present: v.enF.pres, past: v.enF.past, supine: v.enF.sup, imperative: v.enF.imp }[f[0]])})</span></p>`,
         expected: ans, accept: f[0] === "past" && v.inf === "säga" ? ["sade"] : f[0] === "past" && v.inf === "lägga" ? ["la"] : [],
-        reveal: `<div class="timeline">${M.conjugate(v).slice(0, 4).map(([l, , form]) => `<div class="tl"><span class="lab">${l}</span><span class="form">${esc(form)}</span>${spk(form, "sm")}</div>`).join("")}</div>`,
+        reveal: (() => { const en = M.conjugateEn(v); return `<div class="timeline">${M.conjugate(v).slice(0, 4).map(([l, , form], k) => `<div class="tl"><span class="lab">${l}</span><span class="form">${esc(form)}<small class="enSub">${esc(en[k])}</small></span>${spk(form, "sm")}</div>`).join("")}</div>`; })(),
         after: round
       });
     };
@@ -733,9 +843,10 @@
         if (!g || $(".genderBtns").dataset.done) return; $(".genderBtns").dataset.done = 1;
         const right = g === w.gender; record(right); if (right) { ok++; streakG++; if (streakG > best) { best = streakG; S.genderBest = best; save(); } } else streakG = 0;
         $("#fb").className = "feedback " + (right ? "ok" : "no");
-        $("#fb").innerHTML = `${right ? "✓" : "✗"} <b>${esc(w.indef)}</b> → ${esc(w.def)} · ${esc(w.pl)}`;
+        $("#fb").innerHTML = `${right ? "✓" : "✗"} <b>${esc(w.indef)}</b> → ${esc(w.def)} · ${esc(w.pl)}<div class="enSub" style="font-weight:400">${esc(w.enLine)}</div>`;
         say(w.indef); setTimeout(round, right ? 1100 : 2200);
       };
+      if (!$(".genderBtns")) return;
       $(".genderBtns").onclick = (e) => ans(e.target.closest("button")?.dataset.g);
       keyHandler = (e) => { if (e.key === "1" || e.key === "ArrowLeft") ans("en"); if (e.key === "2" || e.key === "ArrowRight") ans("ett"); };
     };
@@ -757,11 +868,13 @@
       else if (kind === "def") { before = w.gender === "en" ? "den" : "det"; after = w.def; ans = a.base === "liten" ? ["lilla"] : variants(a.pl); }
       else { before = "de"; after = w.defPl; ans = variants(a.pl); }
       n++; setStat(`round ${n}`);
+      const aEn = a.enForms.base, nSg = w.enForms[1].replace(/^the /, ""), nPl = w.enForms[2];
+      const enPhrase = { indef: `${/^[aeiou]/i.test(aEn) ? "an" : "a"} ${aEn} ${nSg}`, plural: `two ${aEn} ${nPl}`, def: `the ${aEn} ${nSg}`, defpl: `the ${aEn} ${nPl}` }[kind];
       typingRound(body, {
-        prompt: `<p class="muted">Adjective: <b>${esc(a.base)}</b> (${esc(a.en)}) · noun: <span class="badge ${w.gender}">${w.gender}</span> ${esc(w.word)}</p><div class="bigPrompt">${esc(before)} <span class="blank">?</span> ${esc(after)}</div>
-          <p class="mono muted" style="font-size:.8rem">${{ indef: "indefinite singular", plural: "indefinite plural", def: "definite singular (den/det … -a)", defpl: "definite plural" }[kind]}</p>`,
+        prompt: `<p class="muted">Adjective: <b>${esc(a.base)}</b> (${esc(a.en)}) · noun: <span class="badge ${w.gender}">${w.gender}</span> ${esc(w.word)} (${esc(w.en)})</p><div class="bigPrompt">${esc(before)} <span class="blank">?</span> ${esc(after)}</div>
+          <p class="enSub">= ${esc(enPhrase)}</p><p class="mono muted" style="font-size:.8rem">${{ indef: "indefinite singular", plural: "indefinite plural", def: "definite singular (den/det … -a)", defpl: "definite plural" }[kind]}</p>`,
         expected: ans[ans.length - 1], accept: ans,
-        reveal: `<div class="row">${spk(`${before} ${ans[ans.length - 1]} ${after}`)}<b>${esc(before)} ${esc(ans[ans.length - 1])} ${esc(after)}</b><span class="mono muted">${esc(a.formsLine)}</span></div>`,
+        reveal: `<div class="row">${spk(`${before} ${ans[ans.length - 1]} ${after}`)}<b>${esc(before)} ${esc(ans[ans.length - 1])} ${esc(after)}</b><span class="muted">= ${esc(enPhrase)}</span><span class="mono muted">${esc(a.formsLine)}</span></div>`,
         after: round
       });
     };
@@ -820,7 +933,7 @@
       <section class="section panel"><p class="eyebrow">Settings</p><div class="grid g3">
         <label>Audio speed<div class="seg" id="rate">${[[0.75, "Slow"], [1, "Normal"], [1.15, "Fast"]].map(([v, t]) => `<button data-v="${v}" class="${S.rate === v ? "on" : ""}">${t}</button>`).join("")}</div></label>
         <label>Daily goal<div class="seg" id="goal">${[30, 60, 100, 150].map((v) => `<button data-v="${v}" class="${S.goal === v ? "on" : ""}">${v} XP</button>`).join("")}</div></label>
-        <label>Theme<div class="seg" id="theme">${["dark", "light"].map((v) => `<button data-v="${v}" class="${S.theme === v ? "on" : ""}">${v}</button>`).join("")}</div></label></div>
+        <label>Theme<div class="seg" id="theme">${[["bright", "☀ Bright"], ["dark", "☾ Dark"]].map(([v, t]) => `<button data-v="${v}" class="${S.theme === v ? "on" : ""}">${t}</button>`).join("")}</div></label></div>
         <div class="row" style="margin-top:16px"><button class="btn" id="exp">⬇ Export progress</button><label class="btn">⬆ Import<input type="file" id="imp" accept="application/json" hidden></label><button class="btn bad" id="reset">Reset everything</button></div>
         <p class="muted" style="font-size:.85rem;margin-top:8px">Progress is saved in this browser. Export it to move between phone and computer.</p></section>`;
     $("#rate").onclick = (e) => { const b = e.target.closest("button"); if (b) { S.rate = +b.dataset.v; save(); route(); say("Hej! Så här låter det."); } };
@@ -862,7 +975,7 @@
 
   // ═════════════ BOOT ═════════════
   applyTheme(); paintChips(); setupSearch();
-  $("#themeBtn").onclick = () => { S.theme = S.theme === "dark" ? "light" : "dark"; save(); applyTheme(); };
+  $("#themeBtn").onclick = () => { S.theme = S.theme === "dark" ? "bright" : "dark"; save(); applyTheme(); };
   $("#menuBtn").onclick = () => $(".side").classList.toggle("open");
   route();
 })();

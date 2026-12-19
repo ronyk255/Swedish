@@ -3,7 +3,7 @@
 const vm = require("vm"), fs = require("fs"), path = require("path");
 const dir = path.join(__dirname, "..");
 const ctx = { window: {} }; ctx.globalThis = ctx.window; vm.createContext(ctx);
-for (const f of ["data_verbs.js", "data_nouns.js", "data_words.js", "data_phrases.js", "data_course.js", "model.js"]) {
+for (const f of ["data_verbs.js", "data_nouns.js", "data_words.js", "data_phrases.js", "data_more.js", "data_english.js", "data_course.js", "model.js"]) {
   vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), ctx, { filename: f });
 }
 const M = ctx.window.SA_MODEL;
